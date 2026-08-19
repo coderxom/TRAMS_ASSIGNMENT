@@ -1,4 +1,4 @@
-# Subreddit... err, Microservices Assignment 🚀
+#  Microservices Assignment 🚀
 
 A small microservices-based system built for the backend internship
 assignment: two backend services (**User Service**, **Notification
