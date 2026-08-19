@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js", "--user", "nats_user", "--pass", "${NATS_PASSWORD:-changeme_nats_password}"]
+    ports:
+      - "4222:4222"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  user-service:
+    build: ./user-service
+    env_file: ./user-service/.env
+    environment:
+      NATS_URL: nats://nats:4222
+    depends_on:
+      - nats
+    ports:
+      - "4001:4001"
+
+  notification-service:
+    build: ./notification-service
+    env_file: ./notification-service/.env
+    environment:
+      NATS_URL: nats://nats:4222
+    depends_on:
+      - nats
+    ports:
+      - "4002:4002"
+
+  api-gateway:
+    build: ./api-gateway
+    env_file: ./api-gateway/.env
+    environment:
+      USER_SERVICE_URL: http://user-service:4001
+      NOTIFICATION_SERVICE_URL: http://notification-service:4002
+    depends_on:
+      - user-service
+      - notification-service
+    ports:
+      - "4000:4000"
